@@ -1,12 +1,15 @@
 package congoco
 
 import (
-	"congoco/internal/config"
 	"fmt"
+
+	"congoco/internal/config"
+	"congoco/internal/git"
 )
 
 type Congoco struct {
 	*config.Config
+	*git.Git
 }
 
 func New() (*Congoco, error) {
@@ -14,13 +17,20 @@ func New() (*Congoco, error) {
 	if err != nil {
 		panic(err)
 	}
+
+	git, err := git.New()
+	if err != nil {
+		panic(err)
+	}
+
 	c := Congoco{
 		Config: config,
+		Git:    git,
 	}
 	return &c, nil
 }
 
 func (c *Congoco) Hello() {
-	fmt.Println("Congoco")
-	fmt.Println(c.Config.RootPckName)
+	fmt.Println(c.Config.RootPckgName)
+	c.Git.ListCommits()
 }
