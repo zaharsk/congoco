@@ -1,7 +1,13 @@
 package main
 
-import "fmt"
+import (
+	"congoco/internal/congoco"
+)
 
 func main() {
-	fmt.Println("Congoco")
+	congoco, err := congoco.New()
+	if err != nil {
+		panic(err)
+	}
+	congoco.Hello()
 }
