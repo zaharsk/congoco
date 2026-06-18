@@ -5,7 +5,6 @@ import (
 	"fmt"
 )
 
-
 type Congoco struct {
 	*config.Config
 }

@@ -44,8 +44,14 @@
         },
         "[yaml]": {
           "editor.defaultFormatter": "esbenp.prettier-vscode"
-        }
+        },
         // --- --- --- //
+        "gopls": {
+          "formatting.gofumpt": true
+        },
+        "[go]": {
+          "editor.defaultFormatter": "golang.go"
+        }
       },
 
       "extensions": [
