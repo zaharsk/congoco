@@ -1,11 +1,15 @@
 package config
 
 import (
+	_ "embed"
 	"log"
 	"os"
 
 	"go.yaml.in/yaml/v4"
 )
+
+//go:embed default.yaml
+var defaultConfig []byte
 
 type Config struct {
 	RootPckgName string `yaml:"root_pckg_name"`
@@ -14,7 +18,7 @@ type Config struct {
 func New() (*Config, error) {
 	c := Config{}
 
-	data, err := os.ReadFile("config.yaml")
+	data, err := os.ReadFile("congoco.yaml")
 	if err != nil {
 		return nil, err
 	}
