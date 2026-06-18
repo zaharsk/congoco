@@ -3,6 +3,10 @@
 
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
 
+  "features": {
+    "ghcr.io/devcontainers/features/go:1": {}
+  },
+
   "initializeCommand": ".devcontainer/initialize-command.sh",
   "postCreateCommand": ".devcontainer/post-create-command.sh",
 
