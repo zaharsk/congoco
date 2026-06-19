@@ -1,5 +1,10 @@
 package repo
 
+import (
+	"fmt"
+	"strings"
+)
+
 type CommitType string
 
 const (
@@ -29,10 +34,38 @@ var CommitTypeNames = map[CommitType]string{
 }
 
 type Commit struct {
-	Hash    string
-	Message string
-	Files   []string
-	Tags    []string
-	Type    CommitType
-	Scope   string
+	Hash           string
+	Message        string
+	Subject        string
+	Files          []string
+	Tags           []string
+	Type           CommitType
+	Scope          string
+	BreakingChange bool
+}
+
+func ParseMessage(message string) (subject string, cType CommitType, scope string, breakingChange bool, err error) {
+	subject, _, _ = strings.Cut(message, "\n")
+	subject = strings.TrimSpace(subject)
+
+	header, _, found := strings.Cut(subject, ":")
+	if !found {
+		return "", "", "", false, fmt.Errorf("Invalid commit message")
+	}
+
+	header, _, found = strings.Cut(header, "!")
+	breakingChange = found
+
+	cTypeStr, scopeStr, found := strings.Cut(header, "(")
+	cType = CommitType(cTypeStr)
+	if !found {
+		return subject, cType, "", breakingChange, nil
+	}
+
+	scope, _, found = strings.Cut(scopeStr, ")")
+	if !found {
+		return "", "", "", false, fmt.Errorf("Invalid scope")
+	}
+
+	return subject, cType, scope, breakingChange, nil
 }

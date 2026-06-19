@@ -58,11 +58,17 @@ func getCommits(r *git.Repository) (*[]Commit, error) {
 			return err
 		}
 
+		subject, cType, scope, breakingChange, err := ParseMessage(repoCommit.Message)
+
 		commit := Commit{
-			Hash:    repoCommit.Hash.String(),
-			Message: repoCommit.Message,
-			Files:   []string{},
-			Tags:    []string{},
+			Hash:           repoCommit.Hash.String(),
+			Message:        repoCommit.Message,
+			Subject:        subject,
+			Type:           cType,
+			Scope:          scope,
+			BreakingChange: breakingChange,
+			Files:          []string{},
+			Tags:           []string{},
 		}
 
 		for _, stat := range patch.Stats() {

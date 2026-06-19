@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 
 	"congoco/internal/config"
+	"congoco/internal/repo"
 )
 
 type Package struct {
@@ -12,9 +13,10 @@ type Package struct {
 	Include           []string
 	ChangelogFileName string
 	ChangelogPath     string
+	Commits           []repo.Commit
 }
 
-func LoadPackages(cfg *config.Config) ([]Package, error) {
+func LoadPackages(cfg *config.Config, r *repo.Repo) ([]Package, error) {
 	pckgs := []Package{}
 	for name, param := range cfg.Packages {
 
@@ -34,6 +36,7 @@ func LoadPackages(cfg *config.Config) ([]Package, error) {
 			Include:           append(param.Include, param.Path),
 			ChangelogFileName: pckgChangelogFileName,
 			ChangelogPath:     pckgChangelogPath,
+			Commits:           []repo.Commit{},
 		}
 		pckgs = append(pckgs, pckg)
 	}

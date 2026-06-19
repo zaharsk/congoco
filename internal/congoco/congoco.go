@@ -25,7 +25,7 @@ func New() (*Congoco, error) {
 		panic(err)
 	}
 
-	packages, err := LoadPackages(config)
+	packages, err := LoadPackages(config, repo)
 
 	c := Congoco{
 		Config:   config,
@@ -36,8 +36,6 @@ func New() (*Congoco, error) {
 }
 
 func (c *Congoco) Hello() {
-	for _, pckg := range c.Packages {
-		res, _ := json.Marshal(pckg)
-		fmt.Println(string(res))
-	}
+	res, _ := json.Marshal(c.Packages)
+	fmt.Println(string(res))
 }
