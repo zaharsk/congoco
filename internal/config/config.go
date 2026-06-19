@@ -9,28 +9,34 @@ import (
 
 const (
 	CustomConfigFileName = "congoco.yaml"
-	RootPckgName         = "_root"
+	RootPckgName         = "_pckg"
 )
 
 //go:embed default.yaml
 var DefaultConfig []byte
 
 type Package struct {
-	Path          string   `yaml:"path"`
-	Include       []string `yaml:"include"`
-	ChangelogFile string   `yaml:"changelog_file"`
-	ChangelogPath string   `yaml:"changelog_path"`
+	Path              string   `yaml:"path"`
+	Include           []string `yaml:"include"`
+	ChangelogFileName string   `yaml:"changelog_file_name"`
+	ChangelogPath     string   `yaml:"changelog_path"`
 }
 
 type Config struct {
-	ChangelogFile string             `yaml:"changelog_file"`
-	TagPrefix     string             `yaml:"tag_prefix"`
-	Packages      map[string]Package `yaml:"packages"`
+	ChangelogFileName string             `yaml:"changelog_file_name"`
+	TagPrefix         string             `yaml:"tag_prefix"`
+	Packages          map[string]Package `yaml:"packages"`
 }
 
 func New() (*Config, error) {
 	c := Config{
 		Packages: make(map[string]Package),
+	}
+
+	c.Packages[RootPckgName] = Package{
+		Path:              "",
+		Include:           []string{},
+		ChangelogFileName: c.ChangelogFileName,
 	}
 
 	err := yaml.Unmarshal(DefaultConfig, &c)
@@ -46,12 +52,6 @@ func New() (*Config, error) {
 		}
 	} else if !os.IsNotExist(err) {
 		return nil, err
-	}
-
-	c.Packages[RootPckgName] = Package{
-		Path:          ".",
-		Include:       []string{""},
-		ChangelogFile: c.ChangelogFile,
 	}
 
 	return &c, nil

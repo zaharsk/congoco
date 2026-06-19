@@ -1,75 +1,81 @@
 package repo
 
-// import (
-// 	"fmt"
-// 	"log"
+import (
+	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/plumbing/object"
+)
 
-// 	"github.com/go-git/go-git/v6"
-// 	"github.com/go-git/go-git/v6/plumbing/object"
-// )
+type Repo struct {
+	Commits *[]Commit
+}
 
-// type Git struct {
-// 	*git.Repository
-// 	Packages *[]Package
-// }
+func New() (*Repo, error) {
+	r := Repo{}
 
-// func New() (*Git, error) {
-// 	repo, err := git.PlainOpen("./")
-// 	if err != nil {
-// 		log.Fatal(err)
-// 	}
-// 	defer repo.Close()
+	repo, err := git.PlainOpenWithOptions(".", &git.PlainOpenOptions{
+		DetectDotGit: true,
+	})
+	if err != nil {
+		return nil, err
+	}
+	defer repo.Close()
 
-// 	packages, err := GetPackages()
-// 	if err != nil {
-// 		log.Fatal(err)
-// 	}
+	commits, err := getCommits(repo)
+	if err != nil {
+		return nil, err
+	}
 
-// 	g := Git{
-// 		Repository: repo,
-// 		Packages:   packages,
-// 	}
+	r.Commits = commits
 
-// 	return &g, nil
-// }
+	return &r, nil
+}
 
-// func (g *Git) ListCommits() {
-// 	ref, err := g.Repository.Head()
-// 	if err != nil {
-// 		log.Fatal(err)
-// 	}
+func getCommits(r *git.Repository) (*[]Commit, error) {
+	ref, err := r.Head()
+	if err != nil {
+		return nil, err
+	}
 
-// 	commits, err := g.Repository.Log(&git.LogOptions{
-// 		From: ref.Hash(),
-// 	})
-// 	if err != nil {
-// 		log.Fatal(err)
-// 	}
+	logOptions := &git.LogOptions{
+		From: ref.Hash(),
+	}
 
-// 	err = commits.ForEach(func(commit *object.Commit) error {
-// 		log.Println(commit.Message)
+	repoCommits, err := r.Log(logOptions)
+	if err != nil {
+		return nil, err
+	}
+	commits := []Commit{}
 
-// 		parent, err := commit.Parent(0)
-// 		if err != nil {
-// 			// initial commit
-// 			return nil
-// 		}
+	err = repoCommits.ForEach(func(repoCommit *object.Commit) error {
+		parent, err := repoCommit.Parent(0)
+		if err != nil {
+			// initial commit
+			return nil
+		}
 
-// 		patch, err := parent.Patch(commit)
-// 		if err != nil {
-// 			return err
-// 		}
+		patch, err := parent.Patch(repoCommit)
+		if err != nil {
+			return err
+		}
 
-// 		for _, stat := range patch.Stats() {
-// 			log.Printf(
-// 				"%s -> %s\n",
-// 				commit.Hash.String()[:7],
-// 				stat.Name,
-// 			)
-// 		}
+		commit := Commit{
+			Hash:    repoCommit.Hash.String(),
+			Message: repoCommit.Message,
+			Files:   []string{},
+			Tags:    []string{},
+		}
 
-// 		fmt.Println("")
+		for _, stat := range patch.Stats() {
+			commit.Files = append(commit.Files, stat.Name)
+		}
 
-// 		return nil
-// 	})
-// }
+		commits = append(commits, commit)
+
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &commits, nil
+}

@@ -1,14 +1,17 @@
 package congoco
 
 import (
+	"encoding/json"
 	"fmt"
 
 	"congoco/internal/config"
+	"congoco/internal/repo"
 )
 
 type Congoco struct {
 	*config.Config
-	// *git.Git
+	*repo.Repo
+	Packages []Package
 }
 
 func New() (*Congoco, error) {
@@ -17,24 +20,24 @@ func New() (*Congoco, error) {
 		panic(err)
 	}
 
-	// git, err := git.New()
-	// if err != nil {
-	// 	panic(err)
-	// }
+	repo, err := repo.New()
+	if err != nil {
+		panic(err)
+	}
+
+	packages, err := LoadPackages(config)
 
 	c := Congoco{
-		Config: config,
-		// Git:    git,
+		Config:   config,
+		Repo:     repo,
+		Packages: packages,
 	}
 	return &c, nil
 }
 
 func (c *Congoco) Hello() {
-	for name, pckg := range c.Config.Packages {
-		fmt.Println(name)
-		fmt.Println("ChangelogFile: ", pckg.ChangelogFile)
-		fmt.Println("ChangelogPath: ", pckg.ChangelogPath)
-		fmt.Println("Include: ", pckg.Include)
-		fmt.Println("Path: ", pckg.Path)
+	for _, pckg := range c.Packages {
+		res, _ := json.Marshal(pckg)
+		fmt.Println(string(res))
 	}
 }
