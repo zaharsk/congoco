@@ -1,2 +1,3 @@
 ---
-root_pckg_name: _root
+changelog_file: CHANGELOG.md
+tag_prefix:

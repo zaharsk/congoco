@@ -4,12 +4,11 @@ import (
 	"fmt"
 
 	"congoco/internal/config"
-	"congoco/internal/git"
 )
 
 type Congoco struct {
 	*config.Config
-	*git.Git
+	// *git.Git
 }
 
 func New() (*Congoco, error) {
@@ -18,19 +17,24 @@ func New() (*Congoco, error) {
 		panic(err)
 	}
 
-	git, err := git.New()
-	if err != nil {
-		panic(err)
-	}
+	// git, err := git.New()
+	// if err != nil {
+	// 	panic(err)
+	// }
 
 	c := Congoco{
 		Config: config,
-		Git:    git,
+		// Git:    git,
 	}
 	return &c, nil
 }
 
 func (c *Congoco) Hello() {
-	fmt.Println(c.Config.RootPckgName)
-	c.Git.ListCommits()
+	for name, pckg := range c.Config.Packages {
+		fmt.Println(name)
+		fmt.Println("ChangelogFile: ", pckg.ChangelogFile)
+		fmt.Println("ChangelogPath: ", pckg.ChangelogPath)
+		fmt.Println("Include: ", pckg.Include)
+		fmt.Println("Path: ", pckg.Path)
+	}
 }

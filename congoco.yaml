@@ -1,1 +1,4 @@
 ---
+packages:
+  devcontainer:
+    path: .devcontainer

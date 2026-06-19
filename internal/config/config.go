@@ -2,30 +2,56 @@ package config
 
 import (
 	_ "embed"
-	"log"
 	"os"
 
 	"go.yaml.in/yaml/v4"
 )
 
+const (
+	CustomConfigFileName = "congoco.yaml"
+	RootPckgName         = "_root"
+)
+
 //go:embed default.yaml
-var defaultConfig []byte
+var DefaultConfig []byte
+
+type Package struct {
+	Path          string   `yaml:"path"`
+	Include       []string `yaml:"include"`
+	ChangelogFile string   `yaml:"changelog_file"`
+	ChangelogPath string   `yaml:"changelog_path"`
+}
 
 type Config struct {
-	RootPckgName string `yaml:"root_pckg_name"`
+	ChangelogFile string             `yaml:"changelog_file"`
+	TagPrefix     string             `yaml:"tag_prefix"`
+	Packages      map[string]Package `yaml:"packages"`
 }
 
 func New() (*Config, error) {
-	c := Config{}
+	c := Config{
+		Packages: make(map[string]Package),
+	}
 
-	data, err := os.ReadFile("congoco.yaml")
+	err := yaml.Unmarshal(DefaultConfig, &c)
 	if err != nil {
 		return nil, err
 	}
 
-	err = yaml.Unmarshal([]byte(data), &c)
-	if err != nil {
-		log.Fatalf("error: %v", err)
+	data, err := os.ReadFile(CustomConfigFileName)
+	if err == nil {
+		err := yaml.Unmarshal(data, &c)
+		if err != nil {
+			return nil, err
+		}
+	} else if !os.IsNotExist(err) {
+		return nil, err
+	}
+
+	c.Packages[RootPckgName] = Package{
+		Path:          ".",
+		Include:       []string{""},
+		ChangelogFile: c.ChangelogFile,
 	}
 
 	return &c, nil
